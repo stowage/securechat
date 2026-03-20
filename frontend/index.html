@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self';
+                 script-src 'self' https://cdnjs.cloudflare.com;
+                 style-src 'self' 'unsafe-inline';
+                 img-src 'self' data:;
+                 connect-src 'self';
+                 frame-ancestors 'none';
+                 base-uri 'self';
+                 form-action 'none';">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Referrer-Policy" content="no-referrer">
+  <title>SecureChat • Encrypted Messaging</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --border: #e5e7eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --radius: 12px;
+      --transition: all 0.2s ease;
+    }
+
+    .dark {
+      --bg: #111827;
+      --card-bg: #1f2937;
+      --text: #f9fafb;
+      --text-secondary: #d1d5db;
+      --border: #374151;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin: 1.5rem 0;
+    }
+
+    .btn {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: rgba(79, 70, 229, 0.05);
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .pin-input {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 1.5rem 0;
+    }
+
+    .pin-box {
+      width: 50px;
+      height: 60px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      background: var(--card-bg);
+      color: var(--text);
+    }
+
+    .pin-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 1rem 0;
+      color: var(--text);
+    }
+
+    .timer.warning {
+      color: var(--warning);
+    }
+
+    .timer.expired {
+      color: var(--danger);
+    }
+
+    .status {
+      padding: 12px;
+      border-radius: 8px;
+      margin: 1rem 0;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .status.info { background: #eff6ff; color: #1d4ed8; }
+    .status.success { background: #ecfdf5; color: #065f46; }
+    .status.error { background: #fef2f2; color: #b91c1c; }
+
+    #messages {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      padding: 10px 14px;
+      border-radius: 18px;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+
+    .message.me {
+      background: var(--primary);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.peer {
+      background: #e5e7eb;
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .dark .message.peer {
+      background: #374151;
+      color: #f9fafb;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 1rem;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid(var(--border));
+      border-radius: 8px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SecureChat</h1>
+      <p class="subtitle">End-to-end encrypted messaging with verified handshake</p>
+    </header>
+
+    <!-- Role Selection -->
+    <div id="roleSelection" class="card">
+      <p style="text-align:center; margin-bottom: 1.5rem;">
+        Start a new secure conversation or join an existing one
+      </p>
+      <div class="btn-group">
+        <button id="newSessionBtn" class="btn">🆕 New Session</button>
+        <button id="joinSessionBtn" class="btn btn-outline">🔗 Join Session</button>
+      </div>
+    </div>
+
+    <!-- New Session (Initiator) -->
+    <div id="newSession" class="card hidden">
+      <h3>🔐 Start New Session</h3>
+      <p>Share this PIN with your contact over phone:</p>
+      <div style="text-align:center; margin: 1.5rem 0;">
+        <span id="generatedPin" style="font-size: 2.5rem; font-weight: bold; letter-spacing: 8px; color: var(--primary);">------</span>
+      </div>
+      <div class="timer" id="newTimer">10:00</div>
+      <div class="status info" id="newStatus">
+        Waiting for peer to join...
+      </div>
+      <button id="cancelNewBtn" class="btn btn-outline">Cancel</button>
+    </div>
+
+    <!-- Join Session (Responder) -->
+    <div id="joinSession" class="card hidden">
+      <h3>📞 Join Session</h3>
+      <p>Enter the 6-digit PIN provided by your contact:</p>
+      <div class="pin-input">
+        <input type="text" class="pin-box" maxlength="1" data-index="0">
+        <input type="text" class="pin-box" maxlength="1" data-index="1">
+        <input type="text" class="pin-box" maxlength="1" data-index="2">
+        <input type="text" class="pin-box" maxlength="1" data-index="3">
+        <input type="text" class="pin-box" maxlength="1" data-index="4">
+        <input type="text" class="pin-box" maxlength="1" data-index="5">
+      </div>
+      <div class="timer" id="joinTimer">10:00</div>
+      <button id="joinSubmitBtn" class="btn btn-block">Join Session</button>
+      <button id="backToRoleBtn" class="btn btn-outline" style="margin-top: 1rem;">Back</button>
+    </div>
+
+    <!-- Response PIN (Initiator) -->
+    <div id="responsePin" class="card hidden">
+      <h3>✅ Confirm Session</h3>
+      <p>Peer has joined. Enter the same PIN to confirm:</p>
+      <div class="pin-input">
+        <input type="password" class="pin-box" maxlength="1" data-index="0">
+        <input type="password" class="pin-box" maxlength="1" data-index="1">
+        <input type="password" class="pin-box" maxlength="1" data-index="2">
+        <input type="password" class="pin-box" maxlength="1" data-index="3">
+        <input type="password" class="pin-box" maxlength="1" data-index="4">
+        <input type="password" class="pin-box" maxlength="1" data-index="5">
+      </div>
+      <button id="confirmPinBtn" class="btn btn-block">Confirm</button>
+    </div>
+
+    <!-- Password Prompt -->
+    <div id="passwordPrompt" class="card hidden">
+      <h3>🔑 Set Password</h3>
+      <p>Enter a password to protect your private key (min. 8 characters):</p>
+
+      <div class="form-group">
+        <input type="password" id="passwordInput" class="pin-box" style="width:100%; height:50px; font-size:1.2rem; text-align:left; padding:0 16px;" placeholder="Enter password">
+        <div style="text-align:right; margin-top:6px;">
+          <span id="passwordLength" style="font-size:0.875rem; color:var(--text-secondary);">0/8+</span>
+        </div>
+      </div>
+
+      <div id="passwordError" class="status error hidden" style="margin:1rem 0;">
+        Password must be at least 8 characters
+      </div>
+
+      <button id="confirmPasswordBtn" class="btn btn-block">Confirm Password</button>
+      <button id="backFromPasswordBtn" class="btn btn-outline" style="margin-top: 1rem;">Back</button>
+    </div>
+
+    <!-- Chat -->
+    <div id="chat" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3>💬 Secure Chat</h3>
+        <div class="timer" id="chatTimer">3:00:00</div>
+      </div>
+      <div id="messages"></div>
+      <div class="input-group">
+        <input type="text" id="msgInput" placeholder="Type a message..." maxlength="500">
+        <button id="sendBtn" class="btn">Send</button>
+      </div>
+      <button id="endSessionBtn" class="btn btn-outline" style="margin-top: 1rem;">End Session</button>
+    </div>
+
+    <footer>
+      All encryption performed in-browser • Handshake: 10 min • Chat: 3 hours (resets on activity)
+    </footer>
+  </div>
+
+  <script src="openpgp.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
